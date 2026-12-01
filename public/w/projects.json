@@ -66,5 +66,12 @@
     "url": "https://intellectrical.com.au/", "host": "intellectrical.com.au",
     "category": "Website Development", "image": "/w/intellectrical.webp", "tone": "#0a1513",
     "role": ["Developed the website", "Created responsive layouts"]
+  },
+  {
+    "id": "mpo", "number": "08", "home": false,
+    "title": ["Manila Philharmonic", "Orchestra"], "name": "Manila Philharmonic Orchestra",
+    "url": "http://manilaphilharmonicorchestra.com/", "host": "manilaphilharmonicorchestra.com",
+    "category": "HTML / Website Design & Development", "image": "/w/mpo.webp", "tone": "#15100a",
+    "role": ["Designed and developed the website", "Built with HTML, SCSS and jQuery", "Created responsive layouts"]
   }
 ]

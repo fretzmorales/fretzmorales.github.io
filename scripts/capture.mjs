@@ -9,12 +9,15 @@ const sites = [
   ['hubhound', 'https://hubhound.com/'],
   ['kava', 'https://kavadigital.com.au/'],
   ['intellectrical', 'https://intellectrical.com.au/'],
+  ['mpo', 'http://manilaphilharmonicorchestra.com/'],
 ]
 // Optional: pass slugs to capture only those (node scripts/capture.mjs kava hubhound)
 const only = process.argv.slice(2)
 const browser = await puppeteer.launch({
   executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
+  // Some client sites are http-only; stop Chrome upgrading or blocking them.
+  args: ['--disable-features=HttpsUpgrades,HttpsFirstModeV2,HttpsFirstBalancedMode'],
 })
 for (const [slug, url] of sites) {
   if (only.length && !only.includes(slug)) continue
