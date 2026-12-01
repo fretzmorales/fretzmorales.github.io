@@ -3,16 +3,14 @@
 import puppeteer from 'puppeteer-core'
 const sites = [
   ['mrrac', 'https://mrrac.au/'],
-  ['connoley', 'https://connoleybuildinggroup.com.au/'],
   ['ims', 'https://imsgptyltd.com/'],
   ['deckheads', 'https://deckheads-tas.com.au/'],
   ['precise', 'https://preciseacreagesolutions.com.au/'],
   ['hubhound', 'https://hubhound.com/'],
   ['kava', 'https://kavadigital.com.au/'],
   ['intellectrical', 'https://intellectrical.com.au/'],
-  ['4gp', 'https://4gp.com.au/'],
 ]
-// Optional: pass slugs to capture only those (node scripts/capture.mjs kava 4gp)
+// Optional: pass slugs to capture only those (node scripts/capture.mjs kava hubhound)
 const only = process.argv.slice(2)
 const browser = await puppeteer.launch({
   executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe',

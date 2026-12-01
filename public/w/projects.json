@@ -17,24 +17,8 @@
     ]
   },
   {
-    "id": "connoley",
-    "number": "02",
-    "title": ["Connoley", "Building Group"],
-    "name": "Connoley Building Group",
-    "url": "https://connoleybuildinggroup.com.au/",
-    "host": "connoleybuildinggroup.com.au",
-    "category": "WordPress / Website Design & Development",
-    "image": "/w/connoley.webp",
-    "tone": "#0b0e17",
-    "role": [
-      "Designed and developed the website",
-      "Implemented responsive layouts",
-      "Built and customized WordPress pages"
-    ]
-  },
-  {
     "id": "imsg",
-    "number": "03",
+    "number": "02",
     "title": ["Industrial Maintenance", "& Steel Fabrication"],
     "name": "Industrial Maintenance & Steel Fabrication",
     "url": "https://imsgptyltd.com/",
@@ -49,45 +33,38 @@
     ]
   },
   {
-    "id": "deckheads", "number": "04", "home": false,
+    "id": "deckheads", "number": "03",
     "title": ["Deck Heads", "Tasmania"], "name": "Deck Heads Tasmania",
     "url": "https://deckheads-tas.com.au/", "host": "deckheads-tas.com.au",
     "category": "Website Development", "image": "/w/deckheads.webp", "tone": "#14130a",
     "role": ["Developed the website", "Created responsive layouts"]
   },
   {
-    "id": "precise", "number": "05", "home": false,
+    "id": "precise", "number": "04", "home": false,
     "title": ["Precise Acreage", "Solutions"], "name": "Precise Acreage Solutions",
     "url": "https://preciseacreagesolutions.com.au/", "host": "preciseacreagesolutions.com.au",
     "category": "Website Development", "image": "/w/precise.webp", "tone": "#0a130d",
     "role": ["Developed the website", "Created responsive layouts"]
   },
   {
-    "id": "hubhound", "number": "06", "home": false,
+    "id": "hubhound", "number": "05", "home": false,
     "title": ["HubHound", "Investigations"], "name": "HubHound",
     "url": "https://hubhound.com/", "host": "hubhound.com",
     "category": "Website Development", "image": "/w/hubhound.webp", "tone": "#150a0b",
     "role": ["Developed the website", "Created responsive layouts"]
   },
   {
-    "id": "kava", "number": "07", "home": false,
+    "id": "kava", "number": "06", "home": false,
     "title": ["Kava", "Digital"], "name": "Kava Digital",
     "url": "https://kavadigital.com.au/", "host": "kavadigital.com.au",
     "category": "Website Development", "image": "/w/kava.webp", "tone": "#100a17",
     "role": ["Developed the website", "Created responsive layouts"]
   },
   {
-    "id": "intellectrical", "number": "08", "home": false,
+    "id": "intellectrical", "number": "07", "home": false,
     "title": ["Intellectrical"], "name": "Intellectrical",
     "url": "https://intellectrical.com.au/", "host": "intellectrical.com.au",
     "category": "Website Development", "image": "/w/intellectrical.webp", "tone": "#0a1513",
-    "role": ["Developed the website", "Created responsive layouts"]
-  },
-  {
-    "id": "4gp", "number": "09", "home": false,
-    "title": ["4 Generation", "Plumbing"], "name": "4 Generation Plumbing",
-    "url": "https://4gp.com.au/", "host": "4gp.com.au",
-    "category": "Website Development", "image": "/w/4gp.webp", "tone": "#0a1017",
     "role": ["Developed the website", "Created responsive layouts"]
   }
 ]
