@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front-End Lab — nfmorales</title>
+<meta name="description" content="Hand-coded landing pages and interactive JavaScript demos by nfmorales: no WordPress, no frameworks.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#080808">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080808; --bg-2:#111111; --line:rgba(245,245,240,.14); --text:#f5f5f0; --muted:#8a8a85; --accent:#c6ff00;
+  --font-display:"Anton","Impact","Arial Narrow Bold",sans-serif;
+  --font-body:"Space Grotesk",system-ui,sans-serif;
+  --gutter:clamp(1.25rem,4vw,4rem);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:1.0625rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.page{padding:0 var(--gutter);max-width:1440px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:28px 0;border-bottom:1px solid var(--line)}
+.top a{text-decoration:none}
+.home{font-weight:600}
+.back{color:var(--muted)}
+.back:hover{color:var(--text)}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(4rem,14vw,12rem);line-height:.88;text-transform:uppercase;margin:64px 0 28px}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:var(--gutter);padding-bottom:64px;border-bottom:1px solid var(--line)}
+.intro p{max-width:46ch;color:var(--muted)}
+.intro p strong{color:var(--text);font-weight:500}
+.list{list-style:none}
+.item{border-bottom:1px solid var(--line)}
+.item a{display:grid;grid-template-columns:2.2rem 1fr minmax(260px,38%);gap:var(--gutter);align-items:center;padding:40px 0;text-decoration:none}
+.idx{color:var(--muted);font-size:.95rem;align-self:start;padding-top:.6rem}
+.item h2{font-family:var(--font-display);font-weight:400;font-size:clamp(2.2rem,5vw,4.2rem);line-height:.95;text-transform:uppercase;transition:color .25s}
+.item a:hover h2,.item a:focus-visible h2{color:var(--accent)}
+.item p{color:var(--muted);margin:14px 0 16px;max-width:52ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.shot{aspect-ratio:16/10;overflow:hidden;border-radius:6px;background:var(--bg-2)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.item a:hover img{transform:scale(1.04)}
+footer{padding:48px 0 64px;color:var(--muted);font-size:.9rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:767px){
+  .intro{grid-template-columns:1fr}
+  .item a{grid-template-columns:1fr;gap:18px;padding:32px 0}
+  .idx{display:none}
+  .shot{order:-1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="home" href="/">nfmorales</a>
+    <a class="back" href="/">Back to portfolio</a>
+  </header>
+
+  <h1>Front-End Lab</h1>
+  <div class="intro">
+    <p><strong>Hand-coded landing pages and interactive demos.</strong> No WordPress, no page builders and no frameworks: just HTML, CSS and vanilla JavaScript.</p>
+    <p>Each one is a fictional brand, built to show responsive layouts, gamification and interactive UI. Open any of them on your phone, too.</p>
+  </div>
+
+  <ol class="list">
+    <li class="item">
+      <a href="spin-the-wheel/">
+        <span class="idx">01</span>
+        <div>
+          <h2>Spin the wheel</h2>
+          <p>A spin-to-win promo for a bubble tea shop. Canvas wheel with weighted prize odds, email validation, one spin per visitor, a coupon code with copy button, and confetti.</p>
+          <div class="tags"><span>Canvas</span><span>Gamification</span><span>requestAnimationFrame</span><span>localStorage</span></div>
+        </div>
+        <div class="shot"><img src="spin-the-wheel/preview.jpg" alt="Pearl Lab spin-the-wheel page with a purple prize wheel" loading="lazy" width="960" height="600"></div>
+      </a>
+    </li>
+    <li class="item">
+      <a href="promo-landing/">
+        <span class="idx">02</span>
+        <div>
+          <h2>Winter sale promo</h2>
+          <p>A promotional landing page with a live countdown, a whack-a-mole style "catch the deal" game that unlocks a discount, filterable products and a working cart.</p>
+          <div class="tags"><span>Whack-a-mole game</span><span>Countdown</span><span>Cart logic</span><span>Responsive</span></div>
+        </div>
+        <div class="shot"><img src="promo-landing/preview.jpg" alt="Northbound Outfitters winter sale page with countdown timer" loading="lazy" width="960" height="600"></div>
+      </a>
+    </li>
+    <li class="item">
+      <a href="interactive-landing/">
+        <span class="idx">03</span>
+        <div>
+          <h2>Interactive landing page</h2>
+          <p>A coffee subscription page where a roast slider changes the cup in real time, a three-step quiz recommends a coffee, and a price builder warns you before you run out.</p>
+          <div class="tags"><span>Interactive UI</span><span>Quiz flow</span><span>Live pricing</span><span>Accessible forms</span></div>
+        </div>
+        <div class="shot"><img src="interactive-landing/preview.jpg" alt="Slow Pour coffee landing page with a roast slider and coffee cup" loading="lazy" width="960" height="600"></div>
+      </a>
+    </li>
+  </ol>
+
+  <footer>
+    <span>Built with HTML, CSS and vanilla JavaScript, using Claude Code to speed up development.</span>
+    <a href="/">nfmorales</a>
+  </footer>
+</div>
+</body>
+</html>

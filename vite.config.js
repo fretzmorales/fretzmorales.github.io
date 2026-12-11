@@ -38,6 +38,16 @@ function visibilityPlugin() {
       if (blocked || req.url.startsWith(WORKS_PATH)) res.setHeader('X-Robots-Tag', 'noindex, nofollow')
       // Clean URL: /works serves works.html (static hosts do the same in production).
       if (/^\/works\/?(\?.*)?$/.test(req.url)) req.url = '/works.html'
+      // Front-End Lab demos in public/lab/: serve each folder's index.html in dev (GitHub Pages does this in production).
+      const [labPath, labQuery = ''] = req.url.split('?')
+      if (/^\/lab(\/|$)/.test(labPath) && !/\.[a-z0-9]+$/i.test(labPath)) {
+        const q = labQuery ? '?' + labQuery : ''
+        if (!labPath.endsWith('/')) {
+          res.writeHead(301, { Location: labPath + '/' + q })
+          return res.end()
+        }
+        req.url = labPath + 'index.html' + q
+      }
       if (req.url === '/robots.txt') {
         res.setHeader('Content-Type', 'text/plain')
         return res.end(robotsTxt)

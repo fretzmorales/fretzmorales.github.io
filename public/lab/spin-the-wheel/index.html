@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pearl Lab – Spin for a treat</title>
+<meta name="description" content="Spin-the-wheel gamification demo built with HTML, CSS, canvas and vanilla JavaScript.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --taro:#5b3fc4;
+  --taro-deep:#3d2a8c;
+  --mango:#ffc93c;
+  --lychee:#ff6f91;
+  --pearl:#3a2418;
+  --milk:#ffffff;
+  --mist:#efeafd;
+  --font:"Fredoka",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--taro);color:var(--milk);font-size:1.0625rem;line-height:1.5;min-height:100vh;overflow-x:hidden}
+button,input{font:inherit}
+:focus-visible{outline:3px solid var(--mango);outline-offset:3px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* floating pearls in the background: drawn once, no motion */
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+   radial-gradient(circle at 8% 18%,var(--pearl) 0 14px,transparent 15px),
+   radial-gradient(circle at 14% 26%,var(--pearl) 0 9px,transparent 10px),
+   radial-gradient(circle at 92% 12%,var(--pearl) 0 12px,transparent 13px),
+   radial-gradient(circle at 88% 82%,var(--pearl) 0 16px,transparent 17px),
+   radial-gradient(circle at 5% 86%,var(--pearl) 0 10px,transparent 11px),
+   radial-gradient(circle at 96% 48%,var(--pearl) 0 8px,transparent 9px);
+  opacity:.35}
+header,main,footer{position:relative;z-index:1}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:1.35rem;color:var(--milk);text-decoration:none}
+.logo svg{width:34px;height:34px}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;font-size:.95rem}
+
+.stage{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:24px 0 72px}
+
+/* wheel */
+.wheel-box{position:relative;width:100%;max-width:540px;aspect-ratio:1;justify-self:center}
+.wheel-box canvas{width:100%;height:100%;display:block;border-radius:50%;
+  box-shadow:0 0 0 14px var(--taro-deep),0 0 0 22px var(--mango),0 24px 60px rgba(20,8,60,.45)}
+.pointer{position:absolute;left:50%;top:-30px;width:52px;height:66px;transform:translateX(-50%);transform-origin:50% 22px;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+.pointer.tick{animation:tick .12s ease-out}
+@keyframes tick{40%{transform:translateX(-50%) rotate(-14deg)}}
+.hub{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--milk);color:var(--taro-deep);border:6px solid var(--mango);display:grid;place-items:center;font-weight:700;font-size:clamp(.9rem,2.4vw,1.25rem);cursor:pointer;
+  box-shadow:0 4px 0 var(--taro-deep);transition:transform .15s}
+.hub:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.05)}
+.hub:disabled{cursor:default;color:#9a90c4}
+
+/* panel */
+.panel h1{font-size:clamp(2.4rem,5.4vw,4.4rem);line-height:.98;font-weight:700;letter-spacing:-.02em;margin-bottom:18px}
+.panel h1 span{display:block;color:var(--mango)}
+.panel p.lede{font-size:1.15rem;opacity:.9;max-width:36ch;margin-bottom:28px}
+form{background:var(--milk);color:var(--pearl);border-radius:26px;padding:24px;display:grid;gap:12px;box-shadow:0 10px 0 var(--taro-deep)}
+label.field{font-weight:600}
+input[type=email]{width:100%;border:2px solid #d9d2f2;border-radius:14px;padding:14px 16px;font-size:1.05rem;color:var(--pearl);background:#fff}
+input[type=email]:focus{border-color:var(--taro);outline:none;box-shadow:0 0 0 4px rgba(91,63,196,.2)}
+input[aria-invalid=true]{border-color:var(--lychee)}
+.err{color:#c4254f;font-size:.92rem;min-height:1.3em}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:#5c4d45}
+.consent input{margin-top:4px;accent-color:var(--taro);width:18px;height:18px;flex:none}
+.spin-btn{border:0;border-radius:999px;background:var(--lychee);color:#fff;font-weight:700;font-size:1.2rem;padding:16px;cursor:pointer;box-shadow:0 5px 0 #c4254f;transition:transform .1s,box-shadow .1s}
+.spin-btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #c4254f}
+.spin-btn:disabled{background:#c9c1e6;box-shadow:0 5px 0 #a69cd0;cursor:not-allowed}
+.small{font-size:.85rem;opacity:.8;margin-top:14px}
+.small button{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer}
+
+/* prizes legend */
+.prizes{padding:56px 0 64px;border-top:2px dashed rgba(255,255,255,.25)}
+.prizes h2{font-size:clamp(1.7rem,3.4vw,2.4rem);font-weight:700;margin-bottom:8px}
+.prizes > p{opacity:.85;margin-bottom:28px;max-width:56ch}
+.odds{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;list-style:none}
+.odds li{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);border-radius:16px;padding:14px 16px}
+.odds i{width:22px;height:22px;border-radius:50%;flex:none;border:3px solid rgba(255,255,255,.8)}
+.odds b{flex:1;font-weight:600}
+.odds span{opacity:.8;font-size:.95rem}
+
+footer{padding:28px 0 44px;font-size:.88rem;opacity:.75;border-top:2px dashed rgba(255,255,255,.25)}
+
+/* result dialog */
+dialog{border:0;border-radius:30px;padding:0;max-width:min(440px,100% - 32px);width:100%;margin:auto;color:var(--pearl);background:var(--milk);box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:visible}
+dialog::backdrop{background:rgba(30,15,80,.65)}
+dialog[open]{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.dlg{padding:34px 28px 28px;text-align:center}
+.cup-icon{width:84px;height:84px;margin:-76px auto 12px;display:block}
+.dlg h2{font-size:2rem;line-height:1.05;font-weight:700;color:var(--taro-deep)}
+.dlg p{margin:10px 0 22px;color:#5c4d45}
+.code{display:flex;align-items:center;justify-content:space-between;gap:10px;border:3px dashed var(--taro);border-radius:16px;padding:10px 10px 10px 18px;margin-bottom:16px}
+.code strong{font-size:1.4rem;letter-spacing:.08em;white-space:nowrap;color:var(--taro-deep)}
+.code button{white-space:nowrap;border:0;border-radius:12px;background:var(--taro);color:#fff;font-weight:600;padding:10px 16px;cursor:pointer}
+.expiry{font-size:.9rem;color:#7b6c64;margin-bottom:20px}
+.close{border:0;background:var(--mango);color:var(--pearl);border-radius:999px;font-weight:700;padding:14px 28px;cursor:pointer;width:100%}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr;gap:56px;padding-top:28px}
+  .wheel-box{max-width:360px}
+  .panel{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header>
+    <a class="logo" href="#">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 9h20l-3 26H13z" fill="#fff"/><rect x="8" y="6" width="24" height="5" rx="2.5" fill="#ffc93c"/><path d="M22 2l-1 10" stroke="#ff6f91" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="29" r="2.4" fill="#3a2418"/><circle cx="21" cy="31" r="2.4" fill="#3a2418"/><circle cx="24" cy="27" r="2.4" fill="#3a2418"/></svg>
+      Pearl Lab
+    </a>
+    <span class="chip">Opening week offer</span>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="wheel-box">
+        <svg class="pointer" id="pointer" viewBox="0 0 52 66" aria-hidden="true"><path d="M26 64 4 24a22 22 0 1 1 44 0z" fill="#ff6f91" stroke="#fff" stroke-width="4"/><circle cx="26" cy="22" r="8" fill="#fff"/></svg>
+        <canvas id="wheel" width="540" height="540" role="img" aria-label="Prize wheel with eight prizes"></canvas>
+        <button class="hub" id="hub" type="button" aria-label="Spin the wheel">SPIN</button>
+      </div>
+
+      <div class="panel">
+        <h1>Spin for a treat <span>on your first order</span></h1>
+        <p class="lede">Everyone wins something. Enter your email, spin once, and use your code at any Pearl Lab counter this month.</p>
+
+        <form id="form" novalidate>
+          <label class="field" for="email">Email address</label>
+          <input type="email" id="email" autocomplete="email" placeholder="you@example.com" aria-describedby="emailErr">
+          <div class="err" id="emailErr" aria-live="polite"></div>
+          <label class="consent"><input type="checkbox" id="consent"> Send me new flavours and offers. You can unsubscribe any time.</label>
+          <button class="spin-btn" id="spinBtn" type="submit">Spin the wheel</button>
+        </form>
+        <p class="small" id="spinNote">One spin per person. <button type="button" id="reset">Reset demo</button></p>
+      </div>
+    </section>
+
+    <section class="prizes" aria-labelledby="prizes-title">
+      <h2 id="prizes-title">What you can win</h2>
+      <p>Odds are shown up front so there are no surprises. Codes are valid for 30 days on orders at the counter or in the app.</p>
+      <ul class="odds" id="odds"></ul>
+    </section>
+  </main>
+
+  <footer>Pearl Lab is a fictional brand created for a front-end portfolio demo. No email is stored or sent. <a href="../" style="color:inherit;font-weight:600">Back to all demos</a></footer>
+</div>
+
+<dialog id="dialog" aria-labelledby="dlgTitle">
+  <div class="dlg">
+    <svg class="cup-icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#ffc93c"/><path d="M12 12h16l-2.4 20H14.4z" fill="#fff"/><rect x="10" y="9.5" width="20" height="4" rx="2" fill="#5b3fc4"/><circle cx="17" cy="27" r="2" fill="#3a2418"/><circle cx="21.5" cy="28.5" r="2" fill="#3a2418"/><circle cx="23.5" cy="25" r="2" fill="#3a2418"/></svg>
+    <h2 id="dlgTitle">You won</h2>
+    <p id="dlgText"></p>
+    <div class="code"><strong id="code">PEARL-0000</strong><button type="button" id="copy">Copy code</button></div>
+    <div class="expiry" id="expiry"></div>
+    <button class="close" type="button" id="closeDlg">Done</button>
+  </div>
+</dialog>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Prize config: weight = relative chance ----------
+  const PRIZES = [
+    {label:"Free drink",    short:"FREE DRINK", weight:3,  color:"#ffc93c", text:"#3a2418", desc:"Any medium drink, on us."},
+    {label:"10% off",       short:"10% OFF",    weight:24, color:"#ffffff", text:"#3d2a8c", desc:"10% off your whole order."},
+    {label:"Free pearls",   short:"FREE PEARLS",weight:18, color:"#ff6f91", text:"#ffffff", desc:"Add tapioca pearls to any drink for free."},
+    {label:"Buy 1 get 1",   short:"BUY 1 GET 1",weight:5,  color:"#3d2a8c", text:"#ffc93c", desc:"Buy any drink and get a second one free."},
+    {label:"15% off",       short:"15% OFF",    weight:14, color:"#ffffff", text:"#3d2a8c", desc:"15% off your whole order."},
+    {label:"Free upsize",   short:"FREE UPSIZE",weight:18, color:"#ffc93c", text:"#3a2418", desc:"Go from medium to large for free."},
+    {label:"20% off",       short:"20% OFF",    weight:8,  color:"#ff6f91", text:"#ffffff", desc:"20% off your whole order."},
+    {label:"Free topping",  short:"FREE TOPPING",weight:10, color:"#3d2a8c", text:"#ffffff", desc:"Any topping: jelly, pudding or cheese foam."}
+  ];
+  const N = PRIZES.length, SEG = (Math.PI * 2) / N;
+  const totalWeight = PRIZES.reduce((s,p)=>s+p.weight,0);
+
+  // odds legend
+  $("#odds").innerHTML = PRIZES.map(p =>
+    `<li><i style="background:${p.color}"></i><b>${p.label}</b><span>${Math.round(p.weight/totalWeight*100)}%</span></li>`).join("");
+
+  // ---------- Wheel drawing (HiDPI aware) ----------
+  const canvas = $("#wheel"), ctx = canvas.getContext("2d");
+  let size = 540, angle = 0; // angle = current rotation in radians
+
+  function resize(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    size = canvas.clientWidth || 540;
+    canvas.width = size * dpr; canvas.height = size * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+  function draw(){
+    const r = size/2;
+    ctx.clearRect(0,0,size,size);
+    ctx.save();
+    ctx.translate(r,r);
+    ctx.rotate(angle);
+    for (let i=0;i<N;i++){
+      // segment i is centred at -90deg (top) + i*SEG when angle = 0
+      const start = -Math.PI/2 - SEG/2 + i*SEG;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,r,start,start+SEG); ctx.closePath();
+      ctx.fillStyle = PRIZES[i].color; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = "#3d2a8c"; ctx.stroke();
+      // label
+      ctx.save();
+      ctx.rotate(start + SEG/2);
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillStyle = PRIZES[i].text;
+      // shrink long labels so they never run into the centre button
+      let fs = Math.max(11, size*0.04);
+      const maxW = r - size*0.11 - size*0.14;
+      ctx.font = `600 ${fs}px Fredoka, system-ui, sans-serif`;
+      while (ctx.measureText(PRIZES[i].short).width > maxW && fs > 9){ fs -= 0.5; ctx.font = `600 ${fs}px Fredoka, system-ui, sans-serif`; }
+      ctx.fillText(PRIZES[i].short, r - size*0.11, 0);
+      ctx.restore();
+    }
+    // rim studs
+    for (let i=0;i<N*2;i++){
+      const a = i*(SEG/2) - Math.PI/2;
+      ctx.beginPath(); ctx.arc(Math.cos(a)*(r-9), Math.sin(a)*(r-9), 4, 0, Math.PI*2);
+      ctx.fillStyle = i%2 ? "#ffc93c" : "#fff"; ctx.fill();
+    }
+    ctx.restore();
+  }
+  window.addEventListener("resize", resize);
+  document.fonts && document.fonts.ready.then(draw);
+  resize();
+
+  // ---------- Pick a prize by weight ----------
+  function pickPrize(){
+    let roll = Math.random() * totalWeight;
+    for (let i=0;i<N;i++){ roll -= PRIZES[i].weight; if (roll < 0) return i; }
+    return N-1;
+  }
+
+  // ---------- Spin animation ----------
+  const pointer = $("#pointer");
+  let spinning = false;
+  const easeOut = t => 1 - Math.pow(1 - t, 4);
+
+  function spin(){
+    if (spinning) return;
+    spinning = true; setDisabled(true);
+    const winner = pickPrize();
+    // land with the winner under the top pointer, slightly off-centre so it feels natural
+    const jitter = (Math.random() - 0.5) * SEG * 0.7;
+    const current = ((angle % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+    const target = (Math.PI*2 - winner*SEG) % (Math.PI*2) + jitter;
+    const turns = reduceMotion ? 1 : 6;
+    const delta = turns*Math.PI*2 + ((target - current + Math.PI*2) % (Math.PI*2));
+    const startAngle = angle, duration = reduceMotion ? 900 : 5200;
+    let t0 = null, lastSeg = segUnderPointer();
+
+    function frame(ts){
+      if (t0 === null) t0 = ts;
+      const t = Math.min(1, (ts - t0) / duration);
+      angle = startAngle + delta * easeOut(t);
+      draw();
+      const seg = segUnderPointer();
+      if (seg !== lastSeg){ lastSeg = seg; pointer.classList.remove("tick"); void pointer.offsetWidth; pointer.classList.add("tick"); }
+      if (t < 1) requestAnimationFrame(frame);
+      else finish(winner);
+    }
+    requestAnimationFrame(frame);
+  }
+  function segUnderPointer(){
+    const a = ((-angle % (Math.PI*2)) + Math.PI*2 + SEG/2) % (Math.PI*2);
+    return Math.floor(a / SEG) % N;
+  }
+
+  function finish(i){
+    spinning = false;
+    const prize = PRIZES[i];
+    const code = "PEARL-" + Math.random().toString(36).slice(2,7).toUpperCase();
+    const exp = new Date(Date.now() + 30*864e5).toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"});
+    save({prize:i, code, exp});
+    showResult(prize, code, exp);
+    if (!reduceMotion) confetti();
+  }
+
+  function showResult(prize, code, exp){
+    $("#dlgTitle").textContent = "You won " + prize.label.toLowerCase();
+    $("#dlgText").textContent = prize.desc + " Show this code at the counter or enter it in the app.";
+    $("#code").textContent = code;
+    $("#expiry").textContent = "Valid until " + exp;
+    $("#copy").textContent = "Copy code";
+    $("#dialog").showModal();
+  }
+
+  // ---------- Form + validation ----------
+  const email = $("#email"), err = $("#emailErr");
+  const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  $("#form").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!isEmail(email.value.trim())){
+      err.textContent = email.value.trim() ? "Check your email address. It should look like name@example.com." : "Enter your email address to spin.";
+      email.setAttribute("aria-invalid","true"); email.focus(); return;
+    }
+    err.textContent = ""; email.removeAttribute("aria-invalid");
+    spin();
+  });
+  email.addEventListener("input", () => { if (email.getAttribute("aria-invalid")){ err.textContent=""; email.removeAttribute("aria-invalid"); } });
+  $("#hub").addEventListener("click", () => $("#form").requestSubmit());
+
+  // ---------- One spin per visitor (localStorage, fails safely) ----------
+  const KEY = "pearl-lab-spin";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+  function setDisabled(on){
+    $("#spinBtn").disabled = on; $("#hub").disabled = on; email.disabled = on;
+    $("#spinBtn").textContent = on ? (spinning ? "Spinning…" : "Already spun") : "Spin the wheel";
+  }
+  const prev = load();
+  if (prev && PRIZES[prev.prize]){
+    angle = (Math.PI*2 - prev.prize*SEG); draw(); setDisabled(true);
+    $("#spinNote").innerHTML = `You already won ${PRIZES[prev.prize].label.toLowerCase()}. <button type="button" id="show">Show my code</button> · <button type="button" id="reset">Reset demo</button>`;
+    $("#show").addEventListener("click", () => showResult(PRIZES[prev.prize], prev.code, prev.exp));
+  }
+  document.addEventListener("click", e => { if (e.target.id === "reset"){ try{localStorage.removeItem(KEY);}catch{} location.reload(); } });
+
+  // ---------- Dialog ----------
+  $("#closeDlg").addEventListener("click", () => $("#dialog").close());
+  $("#dialog").addEventListener("close", () => {
+    $("#spinBtn").textContent = "Already spun";
+    $("#spinNote").innerHTML = `Your code is saved on this device. <button type="button" id="reset">Reset demo</button>`;
+  });
+  $("#copy").addEventListener("click", async () => {
+    const code = $("#code").textContent;
+    try { await navigator.clipboard.writeText(code); $("#copy").textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents($("#code")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#copy").textContent = "Press Ctrl+C"; }
+  });
+
+  // ---------- Confetti ----------
+  function confetti(){
+    const c = $("#confetti"), x = c.getContext("2d");
+    const W = c.width = innerWidth, H = c.height = innerHeight;
+    const colors = ["#ffc93c","#ff6f91","#ffffff","#5b3fc4","#3a2418"];
+    const bits = Array.from({length:160}, () => ({
+      x: W/2 + (Math.random()-0.5)*W*0.3, y: H*0.35,
+      vx: (Math.random()-0.5)*14, vy: -Math.random()*14 - 4,
+      r: Math.random()*6 + 4, rot: Math.random()*6, vr: (Math.random()-0.5)*0.3,
+      c: colors[(Math.random()*colors.length)|0], round: Math.random() < 0.35
+    }));
+    let frames = 0;
+    (function loop(){
+      x.clearRect(0,0,W,H);
+      bits.forEach(b => {
+        b.vy += 0.35; b.vx *= 0.99; b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+        x.save(); x.translate(b.x,b.y); x.rotate(b.rot); x.fillStyle = b.c;
+        if (b.round){ x.beginPath(); x.arc(0,0,b.r*0.6,0,Math.PI*2); x.fill(); }
+        else x.fillRect(-b.r/2,-b.r/4,b.r,b.r/2);
+        x.restore();
+      });
+      if (++frames < 200) requestAnimationFrame(loop); else x.clearRect(0,0,W,H);
+    })();
+  }
+})();
+</script>
+</body>
+</html>

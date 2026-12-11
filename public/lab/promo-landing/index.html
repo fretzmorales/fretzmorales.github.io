@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northbound Outfitters – Winter Sale</title>
+<meta name="description" content="Responsive promotional landing page demo: live countdown, catch-the-deal mini game, filterable products and a working cart, in vanilla HTML, CSS and JavaScript.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --spruce:#0f3b2e;
+  --spruce-2:#175443;
+  --signal:#e2412b;
+  --snow:#fbfcfd;
+  --ice:#dcebf2;
+  --amber:#f4b53f;
+  --ink:#10201b;
+  --line:#c9d9df;
+  --font:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--snow);color:var(--ink);font-size:1.0625rem;line-height:1.5}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.wide{font-stretch:125%;font-variation-settings:"wdth" 125}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:6px;padding:15px 24px;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .12s,background .2s}
+.btn:active{transform:translateY(2px)}
+.btn-red{background:var(--signal);color:#fff}
+.btn-red:hover{background:#c5321e}
+.btn-line{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+
+/* promo bar */
+.bar{background:var(--signal);color:#fff;font-weight:600;font-size:.95rem;text-align:center;padding:9px 16px;position:sticky;top:0;z-index:20}
+.bar time{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font-weight:900;font-size:1.3rem;letter-spacing:-.01em;text-decoration:none;color:var(--spruce);display:flex;align-items:center;gap:10px}
+.logo svg{width:32px;height:32px}
+.cart-btn{position:relative;background:var(--spruce);color:#fff;border:0;border-radius:6px;padding:11px 16px;font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center}
+.cart-btn svg{width:20px;height:20px}
+.count{background:var(--amber);color:var(--ink);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:.85rem;padding:0 6px}
+.count.bump{animation:bump .35s}
+@keyframes bump{50%{transform:scale(1.35)}}
+
+/* hero */
+.hero{background:var(--spruce);color:var(--snow);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:end;padding:64px 0 72px;position:relative;z-index:1}
+.hero h1{font-weight:900;font-size:clamp(3rem,8.4vw,7.4rem);line-height:.86;letter-spacing:-.02em;text-transform:none}
+.hero h1 .wide{display:block}
+.hero p{font-size:1.2rem;max-width:40ch;margin:26px 0 32px;opacity:.88}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+.mountains{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:46%;z-index:0}
+.clock{background:var(--snow);color:var(--ink);border-radius:10px;padding:22px}
+.clock h2{font-size:1rem;font-weight:700;margin-bottom:14px}
+.digits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.digits div{background:var(--ice);border-radius:6px;padding:12px 4px}
+.digits b{display:block;font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.digits span{font-size:.8rem;opacity:.7}
+.clock p.ends{font-size:.9rem;margin:14px 0 0;opacity:.75;color:var(--ink)}
+
+/* game */
+.game{padding:80px 0;background:var(--ice)}
+.game-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.game h2,.shop h2{font-weight:900;font-size:clamp(2.2rem,4.6vw,3.6rem);line-height:.95;letter-spacing:-.01em}
+.game .copy p{margin:18px 0 22px;max-width:44ch}
+.tiers{list-style:none;display:grid;gap:8px;margin-bottom:26px}
+.tiers li{display:flex;justify-content:space-between;background:#fff;border-radius:6px;padding:12px 16px;border-left:6px solid var(--line)}
+.tiers li.hit{border-left-color:var(--signal);font-weight:700}
+.board-wrap{background:var(--spruce);border-radius:14px;padding:20px;color:#fff}
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.hud .big{font-size:1.6rem}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;position:relative}
+.hole{position:relative;aspect-ratio:1.15;border-radius:50% 50% 12px 12px / 30% 30% 12px 12px;background:var(--spruce-2);overflow:hidden;border:0;cursor:pointer;padding:0}
+.hole::after{content:"";position:absolute;left:8%;right:8%;bottom:8%;height:26%;border-radius:50%;background:var(--snow);opacity:.95;z-index:2}
+.tag{position:absolute;left:50%;bottom:12%;width:62%;transform:translate(-50%,110%);transition:transform .16s ease-out;z-index:1;pointer-events:none}
+.hole.up .tag{transform:translate(-50%,0)}
+.hole.hit .tag{transform:translate(-50%,0) rotate(-8deg) scale(.9);transition:transform .1s}
+.tag svg{width:100%;display:block}
+.pop{position:absolute;left:50%;top:10%;transform:translateX(-50%);font-weight:900;color:var(--amber);z-index:3;pointer-events:none;animation:rise .6s forwards}
+.pop.neg{color:#ff8a7a}
+@keyframes rise{to{transform:translate(-50%,-30px);opacity:0}}
+.overlay{position:absolute;inset:-4px;background:rgba(15,59,46,.92);border-radius:10px;display:grid;place-items:center;text-align:center;padding:20px;z-index:5}
+.overlay[hidden]{display:none}
+.overlay h3{font-size:1.6rem;font-weight:900;margin-bottom:6px}
+.overlay p{opacity:.85;margin-bottom:16px}
+.coupon{display:inline-block;border:2px dashed var(--amber);border-radius:6px;padding:8px 14px;font-weight:900;letter-spacing:.06em;margin-bottom:16px;color:var(--amber)}
+.overlay .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.overlay .btn-line{color:#fff}
+
+/* shop */
+.shop{padding:80px 0}
+.shop-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600}
+.filters button[aria-pressed=true]{background:var(--spruce);border-color:var(--spruce);color:#fff}
+.sort{display:flex;align-items:center;gap:8px;font-weight:600}
+.sort select{border:2px solid var(--line);border-radius:6px;padding:8px 10px;background:#fff}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.card .art{background:var(--ice);aspect-ratio:4/3;display:grid;place-items:center;position:relative}
+.card .art svg{width:52%;height:auto}
+.badge{position:absolute;top:12px;left:12px;background:var(--signal);color:#fff;font-weight:800;font-size:.85rem;padding:4px 10px;border-radius:4px}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:1.1rem;font-weight:700}
+.price{display:flex;gap:10px;align-items:baseline}
+.price b{font-size:1.35rem;font-weight:900;color:var(--signal)}
+.price s{opacity:.55}
+.sizes{display:flex;gap:6px;flex-wrap:wrap}
+.sizes button{min-width:40px;border:2px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px;cursor:pointer;font-weight:600;font-size:.9rem}
+.sizes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.card .add{margin-top:auto;width:100%}
+.card .add.added{background:var(--spruce)}
+
+/* cart drawer */
+.drawer{position:fixed;inset:0;z-index:40;visibility:hidden}
+.drawer.open{visibility:visible}
+.drawer .shade{position:absolute;inset:0;background:rgba(16,32,27,.5);opacity:0;transition:opacity .25s}
+.drawer.open .shade{opacity:1}
+.drawer aside{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s}
+.drawer.open aside{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid var(--line)}
+.drawer header h2{font-size:1.3rem;font-weight:900}
+.x{background:none;border:0;font-size:1.8rem;line-height:1;cursor:pointer;padding:4px 10px}
+.lines{flex:1;overflow:auto;padding:8px 20px;list-style:none}
+.lines li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lines li small{opacity:.65}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border:2px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-weight:700}
+.empty{padding:40px 0;text-align:center;opacity:.75}
+.totals{padding:20px;border-top:1px solid var(--line);display:grid;gap:8px}
+.totals div{display:flex;justify-content:space-between}
+.totals .disc{color:var(--signal);font-weight:600}
+.totals .grand{font-size:1.25rem;font-weight:900;padding-top:8px;border-top:1px solid var(--line)}
+.totals .btn{margin-top:8px}
+
+/* mobile sticky CTA */
+.sticky-cta{display:none}
+footer{background:var(--spruce);color:#cfe0d8;padding:32px 0 40px;font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);visibility:hidden;background:var(--ink);color:#fff;padding:13px 20px;border-radius:6px;z-index:50;transition:transform .3s}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;padding:44px 0 56px;gap:32px}
+  .game-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .sticky-cta{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:30;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .sticky-cta.hide{display:none}
+  footer{padding-bottom:96px}
+  .cart-btn .lbl{display:none}
+  .board{gap:8px}
+  .overlay{padding:10px}
+  .overlay h3{font-size:1.25rem}
+  .overlay p{font-size:.92rem;margin-bottom:10px}
+  .coupon{margin-bottom:10px;padding:6px 12px}
+  .overlay .btn{padding:10px 14px;font-size:.92rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="bar" role="note">Winter Sale ends in <time id="barTime">--</time> · Free shipping over €75</div>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l6 10 4-6 8 14z" fill="#0f3b2e"/><path d="M12 9l3 5-3-1-3 2z" fill="#fbfcfd"/></svg>
+      <span class="wide">Northbound</span>
+    </a>
+    <button class="cart-btn" id="cartBtn" aria-label="Open cart, 0 items">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span class="lbl">Cart</span><span class="count" id="count">0</span>
+    </button>
+  </header>
+</div>
+
+<section class="hero" aria-labelledby="heroTitle">
+  <svg class="mountains" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 300V190l160-90 120 60 170-130 150 110 120-60 190 140 140-80 170 90 220-120v260z" fill="#175443"/>
+    <path d="M0 300v-50l220-60 200 70 260-80 240 90 230-60 290 60v30z" fill="#fbfcfd"/>
+  </svg>
+  <div class="wrap">
+    <div>
+      <h1 id="heroTitle">Up to 40% off <span class="wide">winter gear</span></h1>
+      <p>Jackets, boots and layers for cold mornings, at the lowest prices of the season. Play the mini game below to unlock up to 15% more.</p>
+      <div class="hero-actions">
+        <a class="btn btn-red" href="#shop">Shop the sale</a>
+        <a class="btn btn-line" href="#game">Play for an extra discount</a>
+      </div>
+    </div>
+    <div class="clock" role="timer" aria-live="off">
+      <h2>Sale ends in</h2>
+      <div class="digits">
+        <div><b id="dd">00</b><span>days</span></div>
+        <div><b id="hh">00</b><span>hours</span></div>
+        <div><b id="mm">00</b><span>mins</span></div>
+        <div><b id="ss">00</b><span>secs</span></div>
+      </div>
+      <p class="ends" id="endsOn"></p>
+    </div>
+  </div>
+</section>
+
+<section class="game" id="game" aria-labelledby="gameTitle">
+  <div class="wrap game-grid">
+    <div class="copy">
+      <h2 id="gameTitle">Catch the deal</h2>
+      <p>Price tags pop out of the snow for 20 seconds. Tap the red ones to score, and avoid the grey "sold out" tags. The more you catch, the bigger your extra discount.</p>
+      <ol class="tiers" id="tiers">
+        <li data-min="1"><span>1 to 7 tags</span><b>5% off</b></li>
+        <li data-min="8"><span>8 to 14 tags</span><b>10% off</b></li>
+        <li data-min="15"><span>15 tags or more</span><b>15% off</b></li>
+      </ol>
+    </div>
+    <div class="board-wrap">
+      <div class="hud" aria-live="polite">
+        <span>Score <span class="big" id="score">0</span></span>
+        <span>Best <span id="best">0</span></span>
+        <span>Time <span class="big" id="time">20</span>s</span>
+      </div>
+      <div class="board" id="board">
+        <div class="overlay" id="overlay">
+          <div>
+            <h3 id="ovTitle">Ready?</h3>
+            <p id="ovText">Tap the red price tags as they pop up.</p>
+            <div id="ovCoupon"></div>
+            <div class="row"><button class="btn btn-red" id="startBtn">Start game</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="shop" id="shop" aria-labelledby="shopTitle">
+  <div class="wrap">
+    <div class="shop-head">
+      <h2 id="shopTitle">On sale now</h2>
+      <div class="filters" role="group" aria-label="Filter products" id="filters">
+        <button aria-pressed="true" data-cat="all">All</button>
+        <button aria-pressed="false" data-cat="jackets">Jackets</button>
+        <button aria-pressed="false" data-cat="boots">Boots</button>
+        <button aria-pressed="false" data-cat="accessories">Accessories</button>
+      </div>
+      <label class="sort">Sort
+        <select id="sort">
+          <option value="discount">Biggest saving</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select>
+      </label>
+    </div>
+    <div class="products" id="products" aria-live="polite"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Northbound Outfitters is a fictional brand created for a front-end portfolio demo. Built with HTML, CSS and vanilla JavaScript. <a href="../" style="color:inherit;font-weight:600">Back to all demos</a></div>
+</footer>
+
+<a class="btn btn-red sticky-cta" id="stickyCta" href="#game">Play for an extra discount</a>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="shade" id="shade"></div>
+  <aside role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <header><h2 id="cartTitle">Your cart</h2><button class="x" id="closeCart" aria-label="Close cart">×</button></header>
+    <ul class="lines" id="lines"></ul>
+    <div class="totals">
+      <div><span>Subtotal</span><span id="subtotal">€0</span></div>
+      <div class="disc" id="discRow" hidden><span id="discLabel">Game discount</span><span id="discAmt">−€0</span></div>
+      <div><span>Shipping</span><span id="ship">€0</span></div>
+      <div class="grand"><span>Total</span><span id="total">€0</span></div>
+      <button class="btn btn-red" id="checkout">Check out</button>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const eur = n => "€" + (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,"");
+  const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2400); };
+  const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+  // ---------- Countdown ----------
+  const now0 = new Date();
+  let end = new Date(now0.getFullYear(), 11, 31, 23, 59, 59);
+  if (end - now0 < 0) end = new Date(now0.getTime() + 3*864e5);  // fallback so the demo never shows zero
+  $("#endsOn").textContent = "Ends " + end.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"}) + " at midnight";
+  const pad = n => String(n).padStart(2,"0");
+  function tick(){
+    let s = Math.max(0, Math.floor((end - Date.now())/1000));
+    const d = Math.floor(s/86400); s%=86400;
+    const h = Math.floor(s/3600); s%=3600;
+    const m = Math.floor(s/60); s%=60;
+    $("#dd").textContent = pad(d); $("#hh").textContent = pad(h); $("#mm").textContent = pad(m); $("#ss").textContent = pad(s);
+    $("#barTime").textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ---------- Products ----------
+  const ICON = {
+    jackets:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M35 12h30l25 18-8 22-10-6v44H28V46l-10 6-8-22z" fill="COLOR"/><path d="M50 14v76" stroke="#10201b" stroke-width="3"/><path d="M35 12q15 14 30 0" fill="none" stroke="#10201b" stroke-width="3"/><path d="M28 50h44M28 66h44" stroke="#10201b" stroke-opacity=".25" stroke-width="3"/></svg>`,
+    boots:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 10h30v44l26 14q8 5 8 14v6H12v-8l8-4V10z" fill="COLOR"/><path d="M12 82h82v8H12z" fill="#10201b"/><path d="M30 26h30M30 38h30" stroke="#10201b" stroke-opacity=".35" stroke-width="3"/><path d="M20 10h40v10H20z" fill="#10201b" opacity=".2"/></svg>`,
+    beanie:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="16" r="10" fill="#fbfcfd" stroke="#10201b" stroke-width="3"/><path d="M16 68Q16 24 50 24t34 44z" fill="COLOR"/><rect x="12" y="64" width="76" height="20" rx="6" fill="COLOR" stroke="#10201b" stroke-width="3"/><path d="M24 66v16M36 66v16M48 66v16M60 66v16M72 66v16" stroke="#10201b" stroke-opacity=".3" stroke-width="3"/></svg>`,
+    gloves:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 90V60l-12-16q-4-8 4-10l10 8V22q0-8 7-8t7 8v-6q0-8 7-8t7 8v6q0-8 7-8t7 8v48l-6 20z" fill="COLOR"/><rect x="28" y="80" width="48" height="12" rx="3" fill="#10201b" opacity=".3"/></svg>`,
+    socks:`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M34 8h28v50l18 16q8 8 0 16t-16 0L38 66q-4-4-4-10z" fill="COLOR"/><path d="M34 8h28v12H34z" fill="#10201b" opacity=".25"/><path d="M34 34h28M34 44h28" stroke="#fbfcfd" stroke-width="4"/></svg>`
+  };
+  const PRODUCTS = [
+    {id:1, name:"Ridge Down Jacket",    cat:"jackets", icon:"jackets", color:"#e2412b", was:189, now:119, sizes:["S","M","L","XL"]},
+    {id:2, name:"Alpine Shell Jacket",  cat:"jackets", icon:"jackets", color:"#f4b53f", was:159, now:99,  sizes:["S","M","L","XL"]},
+    {id:3, name:"Treeline Fleece",      cat:"jackets", icon:"jackets", color:"#7fa9bd", was:79,  now:52,  sizes:["S","M","L"]},
+    {id:4, name:"Summit Snow Boots",    cat:"boots",   icon:"boots",   color:"#8a5a3b", was:149, now:99,  sizes:["40","41","42","43","44"]},
+    {id:5, name:"Trail Winter Boots",   cat:"boots",   icon:"boots",   color:"#175443", was:129, now:89,  sizes:["39","40","41","42","43"]},
+    {id:6, name:"Merino Beanie",        cat:"accessories", icon:"beanie", color:"#e2412b", was:29, now:18, sizes:["One size"]},
+    {id:7, name:"Insulated Gloves",     cat:"accessories", icon:"gloves", color:"#0f3b2e", was:39, now:25, sizes:["S/M","L/XL"]},
+    {id:8, name:"Thermal Socks, 3 pack",cat:"accessories", icon:"socks",  color:"#f4b53f", was:24, now:15, sizes:["36-40","41-46"]}
+  ];
+  let filter = "all", sort = "discount";
+  const pct = p => Math.round((1 - p.now/p.was)*100);
+
+  function renderProducts(){
+    let list = PRODUCTS.filter(p => filter==="all" || p.cat===filter);
+    list.sort((a,b) => sort==="low" ? a.now-b.now : sort==="high" ? b.now-a.now : pct(b)-pct(a));
+    $("#products").innerHTML = list.map(p => `
+      <article class="card" data-id="${p.id}">
+        <div class="art">${ICON[p.icon].replaceAll("COLOR",p.color)}<span class="badge">−${pct(p)}%</span></div>
+        <div class="body">
+          <h3>${p.name}</h3>
+          <div class="price"><b>${eur(p.now)}</b><s>${eur(p.was)}</s></div>
+          <div class="sizes" role="group" aria-label="Size for ${p.name}">
+            ${p.sizes.map((s,i)=>`<button type="button" aria-pressed="${p.sizes.length===1&&i===0}" data-size="${s}">${s}</button>`).join("")}
+          </div>
+          <button class="btn btn-red add" type="button">Add to cart</button>
+        </div>
+      </article>`).join("");
+  }
+  $("#filters").addEventListener("click", e => {
+    const b = e.target.closest("button"); if(!b) return;
+    filter = b.dataset.cat;
+    document.querySelectorAll("#filters button").forEach(x => x.setAttribute("aria-pressed", x===b));
+    renderProducts();
+  });
+  $("#sort").addEventListener("change", e => { sort = e.target.value; renderProducts(); });
+
+  $("#products").addEventListener("click", e => {
+    const card = e.target.closest(".card"); if(!card) return;
+    const size = e.target.closest(".sizes button");
+    if (size){ card.querySelectorAll(".sizes button").forEach(x => x.setAttribute("aria-pressed", x===size)); return; }
+    const add = e.target.closest(".add");
+    if (add){
+      const chosen = card.querySelector('.sizes [aria-pressed="true"]');
+      if (!chosen){ toast("Choose a size first"); card.querySelector(".sizes button").focus(); return; }
+      addToCart(+card.dataset.id, chosen.dataset.size);
+      add.textContent = "Added"; add.classList.add("added");
+      setTimeout(() => { add.textContent = "Add to cart"; add.classList.remove("added"); }, 1400);
+    }
+  });
+  renderProducts();
+
+  // ---------- Cart ----------
+  let cart = store.get("nb-cart") || [];
+  let gameDiscount = store.get("nb-discount") || 0;   // percent
+  function addToCart(id, size){
+    const line = cart.find(l => l.id===id && l.size===size);
+    line ? line.qty++ : cart.push({id, size, qty:1});
+    saveCart(); const c=$("#count"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+    toast(PRODUCTS.find(p=>p.id===id).name + " added to cart");
+  }
+  function saveCart(){ store.set("nb-cart", cart); renderCart(); }
+  function renderCart(){
+    const items = cart.reduce((n,l)=>n+l.qty,0);
+    $("#count").textContent = items;
+    $("#cartBtn").setAttribute("aria-label", `Open cart, ${items} item${items===1?"":"s"}`);
+    $("#lines").innerHTML = cart.length ? cart.map((l,i) => {
+      const p = PRODUCTS.find(x=>x.id===l.id);
+      return `<li><div><b>${p.name}</b><br><small>Size ${l.size}</small></div><b>${eur(p.now*l.qty)}</b>
+        <div class="qty"><button data-i="${i}" data-d="-1" aria-label="Remove one ${p.name}">−</button><span>${l.qty}</span><button data-i="${i}" data-d="1" aria-label="Add one ${p.name}">+</button></div></li>`;
+    }).join("") : `<li class="empty" style="display:block;border:0">Your cart is empty. Add something warm from the sale.</li>`;
+    const sub = cart.reduce((s,l)=>s+PRODUCTS.find(p=>p.id===l.id).now*l.qty,0);
+    const disc = sub * gameDiscount/100;
+    const ship = sub===0 || sub-disc >= 75 ? 0 : 6.95;
+    $("#subtotal").textContent = eur(sub);
+    $("#discRow").hidden = !(gameDiscount && sub);
+    $("#discLabel").textContent = `Game discount (${gameDiscount}%)`;
+    $("#discAmt").textContent = "−" + eur(disc);
+    $("#ship").textContent = ship ? eur(ship) : "Free";
+    $("#total").textContent = eur(sub - disc + ship);
+  }
+  $("#lines").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if(!b) return;
+    const l = cart[+b.dataset.i]; l.qty += +b.dataset.d;
+    if (l.qty <= 0) cart.splice(+b.dataset.i,1);
+    saveCart();
+  });
+  const drawer = $("#drawer");
+  let lastFocus = null;
+  function openCart(){ lastFocus=document.activeElement; drawer.classList.add("open"); drawer.setAttribute("aria-hidden","false"); $("#closeCart").focus(); }
+  function closeCart(){ drawer.classList.remove("open"); drawer.setAttribute("aria-hidden","true"); lastFocus && lastFocus.focus(); }
+  $("#cartBtn").addEventListener("click", openCart);
+  $("#closeCart").addEventListener("click", closeCart);
+  $("#shade").addEventListener("click", closeCart);
+  document.addEventListener("keydown", e => { if (e.key==="Escape" && drawer.classList.contains("open")) closeCart(); });
+  $("#checkout").addEventListener("click", () => toast("Demo only: checkout is not connected"));
+  renderCart();
+
+  // ---------- Catch-the-deal game ----------
+  const board = $("#board"), overlay = $("#overlay");
+  const HOLES = 9, ROUND = 20;
+  const TAG_GOOD = `<svg viewBox="0 0 60 70"><path d="M6 14 20 2h20l14 12v50a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#e2412b"/><circle cx="30" cy="14" r="4" fill="#fbfcfd"/><text x="30" y="46" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="17" fill="#fff">SALE</text></svg>`;
+  const TAG_BAD  = `<svg viewBox="0 0 60 70"><path d="M6 14 20 2h20l14 12v50a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#8aa0a8"/><circle cx="30" cy="14" r="4" fill="#fbfcfd"/><text x="30" y="42" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="11" fill="#fff">SOLD</text><text x="30" y="55" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="11" fill="#fff">OUT</text></svg>`;
+  for (let i=0;i<HOLES;i++){
+    const h = document.createElement("button");
+    h.className = "hole"; h.type = "button"; h.tabIndex = -1; h.dataset.i = i;
+    h.setAttribute("aria-label", "Hole " + (i+1));
+    h.innerHTML = `<div class="tag"></div>`;
+    board.appendChild(h);
+  }
+  const holes = [...board.querySelectorAll(".hole")];
+  let score = 0, timeLeft = ROUND, playing = false, timers = [];
+  let best = store.get("nb-best") || 0; $("#best").textContent = best;
+
+  function tierFor(s){ return s>=15 ? 15 : s>=8 ? 10 : s>=1 ? 5 : 0; }
+  function markTier(){ document.querySelectorAll("#tiers li").forEach(li => li.classList.toggle("hit", tierFor(score) && +li.dataset.min <= score && tierFor(score) === tierFor(+li.dataset.min))); }
+
+  function popUp(){
+    if (!playing) return;
+    const free = holes.filter(h => !h.classList.contains("up"));
+    if (free.length){
+      const h = free[(Math.random()*free.length)|0];
+      const bad = Math.random() < 0.22;
+      h.dataset.bad = bad ? "1" : "";
+      h.querySelector(".tag").innerHTML = bad ? TAG_BAD : TAG_GOOD;
+      h.classList.remove("hit"); h.classList.add("up"); h.tabIndex = 0;
+      // tags stay up for less time as the round goes on
+      const stay = 1100 - (ROUND - timeLeft) * 30;
+      timers.push(setTimeout(() => { h.classList.remove("up"); h.tabIndex = -1; }, stay));
+    }
+    const next = Math.max(380, 820 - (ROUND - timeLeft) * 22);
+    timers.push(setTimeout(popUp, next));
+  }
+  function floatText(h, txt, neg){
+    const s = document.createElement("span"); s.className = "pop" + (neg ? " neg" : ""); s.textContent = txt;
+    h.appendChild(s); setTimeout(() => s.remove(), 600);
+  }
+  function whack(h){
+    if (!playing || !h.classList.contains("up") || h.classList.contains("hit")) return;
+    h.classList.add("hit");
+    if (h.dataset.bad){ score = Math.max(0, score-2); floatText(h,"−2",true); }
+    else { score++; floatText(h,"+1"); }
+    $("#score").textContent = score; markTier();
+    setTimeout(() => { h.classList.remove("up","hit"); h.tabIndex = -1; }, 160);
+  }
+  board.addEventListener("pointerdown", e => { const h = e.target.closest(".hole"); if (h){ e.preventDefault(); whack(h); } });
+  board.addEventListener("keydown", e => { const h = e.target.closest(".hole"); if (h && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); whack(h); } });
+
+  function start(){
+    score = 0; timeLeft = ROUND; playing = true;
+    $("#score").textContent = 0; $("#time").textContent = ROUND; markTier();
+    overlay.hidden = true;
+    holes.forEach(h => h.classList.remove("up","hit"));
+    popUp();
+    const clock = setInterval(() => {
+      timeLeft--; $("#time").textContent = timeLeft;
+      if (timeLeft <= 0){ clearInterval(clock); endGame(); }
+    }, 1000);
+    timers.push(clock);
+  }
+  function endGame(){
+    playing = false; timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
+    holes.forEach(h => { h.classList.remove("up","hit"); h.tabIndex = -1; });
+    if (score > best){ best = score; store.set("nb-best", best); $("#best").textContent = best; }
+    const tier = tierFor(score);
+    $("#ovTitle").textContent = tier ? `You caught ${score} tag${score===1?"":"s"}` : "No tags caught";
+    if (tier){
+      const better = tier > gameDiscount;
+      if (better){ gameDiscount = tier; store.set("nb-discount", tier); renderCart(); }
+      $("#ovText").textContent = better ? `That unlocks an extra ${tier}% off your whole cart. It's already applied.` : `You already have ${gameDiscount}% off applied. Beat 15 tags for the top tier.`;
+      $("#ovCoupon").innerHTML = `<div class="coupon">EXTRA${gameDiscount}</div>`;
+    } else {
+      $("#ovText").textContent = "Tap the red tags as soon as they pop up. You have 20 seconds.";
+      $("#ovCoupon").innerHTML = "";
+    }
+    $("#startBtn").textContent = "Play again";
+    const row = overlay.querySelector(".row");
+    if (tier && !row.querySelector("#shopNow")) row.insertAdjacentHTML("beforeend", `<a class="btn btn-line" id="shopNow" href="#shop">Shop with discount</a>`);
+    overlay.hidden = false; $("#startBtn").focus({preventScroll:true});
+    toast(tier ? `Extra ${gameDiscount}% off applied to your cart` : "Try again for a discount");
+  }
+  $("#startBtn").addEventListener("click", start);
+  if (gameDiscount) $("#ovText").textContent = `You have ${gameDiscount}% off applied. Play again to try for more.`;
+
+  // hide the mobile sticky button once the game is on screen
+  const cta = $("#stickyCta");
+  new IntersectionObserver(([e]) => cta.classList.toggle("hide", e.isIntersecting), {threshold:.2}).observe($("#game"));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Pour Coffee – Find your roast</title>
+<meta name="description" content="Interactive landing page demo: roast slider, taste quiz and subscription builder in vanilla HTML, CSS and JavaScript.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14161a;
+  --foam:#f5f6f8;
+  --cobalt:#2343c8;
+  --cobalt-deep:#172d8f;
+  --tangerine:#ff8a3d;
+  --line:#d7dbe3;
+  --roast:#8a5a35;          /* updated by JS */
+  --roast-text:#fff;
+  --radius-lg:28px;
+  --radius-sm:10px;
+  --font:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{font-family:var(--font);color:var(--ink);background:var(--foam);font-size:1.0625rem;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tangerine);outline-offset:3px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.top nav{display:flex;gap:28px;font-size:.95rem}
+.top nav a{text-decoration:none;opacity:.75}
+.top nav a:hover{opacity:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 24px;font-weight:600;cursor:pointer;text-decoration:none;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--cobalt);color:#fff}
+.btn-primary:hover{background:var(--cobalt-deep)}
+.btn-ghost{background:transparent;border:2px solid var(--ink)}
+@media (max-width:720px){.top nav{display:none}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:40px 0 88px}
+.hero h1{font-size:clamp(2.6rem,6vw,5.2rem);line-height:.95;letter-spacing:-.045em;font-weight:800;max-width:11ch}
+.hero p.lede{font-size:1.2rem;max-width:42ch;margin:22px 0 34px;opacity:.8}
+.dial{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:26px 28px 24px}
+.dial-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.dial-head output{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+.dial-head span{font-size:.95rem;opacity:.65}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:999px;margin:20px 0 10px;cursor:pointer;
+  background:linear-gradient(90deg,#d9a066,#a8693a 35%,#6b3f22 70%,#2a170d)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 2px 6px rgba(20,22,26,.25)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--ink)}
+.scale{display:flex;justify-content:space-between;font-size:.85rem;opacity:.6}
+
+.cup-stage{position:relative;aspect-ratio:1;max-width:480px;justify-self:center;width:100%}
+.saucer{position:absolute;inset:0;border-radius:50%;background:#fff;border:1px solid var(--line)}
+.cup{position:absolute;inset:12%;border-radius:50%;background:var(--ink);padding:5%}
+.coffee{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--roast) 70%,#fff) 0%,var(--roast) 45%,color-mix(in srgb,var(--roast) 75%,#000) 100%);transition:background .35s;display:grid;place-items:center;text-align:center;color:var(--roast-text);padding:16%}
+.coffee strong{display:block;font-size:clamp(1.4rem,3.2vw,2.2rem);line-height:1;letter-spacing:-.03em}
+.coffee small{display:block;margin-top:10px;font-size:clamp(.85rem,1.6vw,1rem);opacity:.9}
+.handle{position:absolute;right:-1%;top:44%;width:16%;height:12%;border:clamp(8px,1.6vw,14px) solid var(--ink);border-left:0;border-radius:0 999px 999px 0}
+.notes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.note{background:var(--foam);border-radius:999px;padding:6px 14px;font-size:.92rem}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:36px;padding-bottom:64px}.cup-stage{max-width:340px;order:-1}}
+
+/* sections */
+section.block{padding:88px 0;border-top:1px solid var(--line)}
+.block h2{font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.035em;line-height:1;font-weight:800;max-width:16ch}
+.block .intro{max-width:52ch;margin:16px 0 40px;opacity:.75}
+
+/* quiz */
+.quiz{display:grid;grid-template-columns:260px 1fr;gap:40px;background:var(--cobalt);color:#fff;border-radius:var(--radius-lg);padding:40px}
+.steps{list-style:none;display:grid;gap:14px;align-content:start}
+.steps li{display:flex;gap:12px;align-items:center;opacity:.55;font-weight:600}
+.steps li .n{width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font-size:.9rem;flex:none}
+.steps li.on{opacity:1}
+.steps li.done .n{background:#fff;color:var(--cobalt);border-color:#fff}
+.q h3{font-size:clamp(1.5rem,2.6vw,2rem);letter-spacing:-.02em;line-height:1.15;margin-bottom:22px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.choice{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:16px;padding:18px;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.choice:hover{background:rgba(255,255,255,.18);border-color:#fff}
+.choice b{display:block;font-size:1.1rem}
+.choice span{opacity:.75;font-size:.92rem}
+.result{display:none}
+.result.show{display:block}
+.result .bag{display:flex;gap:24px;align-items:center;background:#fff;color:var(--ink);border-radius:20px;padding:22px;margin:6px 0 20px}
+.swatch{width:72px;height:72px;border-radius:50%;flex:none;border:6px solid var(--ink)}
+.result .bag h4{font-size:1.5rem;letter-spacing:-.02em}
+.result-actions{display:flex;gap:12px;flex-wrap:wrap}
+.result .btn-ghost{border-color:#fff;color:#fff}
+.result .btn-light{background:#fff;color:var(--cobalt)}
+@media (max-width:760px){.quiz{grid-template-columns:1fr;padding:28px 22px}.steps{grid-auto-flow:column;justify-content:start}.steps li .lbl{display:none}}
+
+/* builder */
+.builder{display:grid;grid-template-columns:1.2fr .8fr;gap:28px}
+.controls{display:grid;gap:30px}
+fieldset{border:0}
+legend{font-weight:600;margin-bottom:12px}
+.seg{display:flex;flex-wrap:wrap;gap:10px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:2px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;background:#fff;transition:border-color .2s,background .2s}
+.seg input:checked+label{border-color:var(--ink);background:var(--ink);color:#fff}
+.seg input:focus-visible+label{outline:3px solid var(--tangerine);outline-offset:3px}
+.cups-row{display:flex;align-items:center;gap:18px}
+.cups-row output{font-weight:800;font-size:1.4rem;min-width:3ch}
+.cups-row input[type=range]{background:var(--line);height:8px;margin:0}
+.summary{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:28px;align-self:start;position:sticky;top:20px}
+.summary .price{font-size:3.2rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.summary .per{opacity:.65;margin-bottom:22px}
+.summary dl{display:grid;grid-template-columns:1fr auto;gap:10px 16px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:18px}
+.summary dd{font-weight:600;text-align:right}
+.warn{display:none;background:#fff1e6;border-radius:var(--radius-sm);padding:12px 14px;font-size:.93rem;margin-bottom:18px}
+.warn.show{display:block}
+.summary .btn{width:100%}
+@media (max-width:860px){.builder{grid-template-columns:1fr}.summary{position:static}}
+
+/* faq */
+.faq{max-width:760px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-weight:600;font-size:1.15rem;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:6px;top:50%;width:14px;height:14px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+details[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+details p{padding:0 0 22px;max-width:60ch;opacity:.8}
+
+footer{padding:40px 0 56px;border-top:1px solid var(--line);font-size:.9rem;opacity:.65;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);visibility:hidden;background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;transition:transform .3s;z-index:10}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2343c8"/><path d="M10 12h12v5a6 6 0 0 1-12 0z" fill="#fff"/><path d="M22 13h2a2.5 2.5 0 0 1 0 5h-2" fill="none" stroke="#fff" stroke-width="2"/></svg>
+      Slow Pour
+    </a>
+    <nav aria-label="Main">
+      <a href="#quiz">Find your bag</a>
+      <a href="#build">Subscription</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <a class="btn btn-primary" href="#build">Start a subscription</a>
+  </header>
+
+  <!-- HERO: roast slider -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title">How dark do you like it?</h1>
+      <p class="lede">Drag the slider to taste your way from bright and fruity to deep and chocolatey. We roast every bag the week it ships.</p>
+      <div class="dial">
+        <div class="dial-head">
+          <output id="roastName" for="roast">Medium</output>
+          <span id="brew">Best as: pour-over or drip</span>
+        </div>
+        <label for="roast" class="sr" style="position:absolute;left:-9999px">Roast level</label>
+        <input type="range" id="roast" min="0" max="100" value="45" aria-describedby="roastName">
+        <div class="scale" aria-hidden="true"><span>Light</span><span>Medium</span><span>Dark</span></div>
+        <div class="notes" id="notes" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="cup-stage" aria-hidden="true">
+      <div class="saucer"></div>
+      <div class="handle"></div>
+      <div class="cup"><div class="coffee"><div><strong id="cupOrigin">Huila, Colombia</strong><small id="cupText">Caramel, red apple, cocoa</small></div></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- QUIZ -->
+<section class="block" id="quiz" aria-labelledby="quiz-title">
+  <div class="wrap">
+    <h2 id="quiz-title">Not sure? Answer three questions</h2>
+    <p class="intro">We'll match you with the bag our roasters would hand you across the counter.</p>
+
+    <div class="quiz">
+      <ol class="steps" id="steps">
+        <li class="on"><span class="n">1</span><span class="lbl">How you brew</span></li>
+        <li><span class="n">2</span><span class="lbl">Milk or black</span></li>
+        <li><span class="n">3</span><span class="lbl">Flavours you love</span></li>
+      </ol>
+      <div>
+        <div class="q" id="question" aria-live="polite"></div>
+        <div class="result" id="result" aria-live="polite">
+          <h3>Your match</h3>
+          <div class="bag">
+            <div class="swatch" id="resSwatch"></div>
+            <div><h4 id="resName"></h4><p id="resWhy"></p></div>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-light" id="useResult">Use this in my subscription</button>
+            <button class="btn btn-ghost" id="restart">Start over</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BUILDER -->
+<section class="block" id="build" aria-labelledby="build-title">
+  <div class="wrap">
+    <h2 id="build-title">Build your subscription</h2>
+    <p class="intro">Pick a bag size and how often it arrives. We'll tell you if you're going to run out before the next one lands.</p>
+
+    <div class="builder">
+      <form class="controls" id="builder" onsubmit="return false">
+        <fieldset>
+          <legend>Coffee</legend>
+          <div class="seg" id="beanSeg"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Bag size</legend>
+          <div class="seg">
+            <input type="radio" name="size" id="s250" value="250" checked><label for="s250">250 g</label>
+            <input type="radio" name="size" id="s500" value="500"><label for="s500">500 g</label>
+            <input type="radio" name="size" id="s1000" value="1000"><label for="s1000">1 kg</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Delivered every</legend>
+          <div class="seg">
+            <input type="radio" name="freq" id="f1" value="1"><label for="f1">week</label>
+            <input type="radio" name="freq" id="f2" value="2" checked><label for="f2">2 weeks</label>
+            <input type="radio" name="freq" id="f4" value="4"><label for="f4">4 weeks</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><label for="cups">Cups you drink a day</label></legend>
+          <div class="cups-row">
+            <input type="range" id="cups" min="1" max="6" value="2">
+            <output id="cupsOut" for="cups">2</output>
+          </div>
+        </fieldset>
+      </form>
+
+      <aside class="summary" aria-live="polite">
+        <div class="price" id="price">€0</div>
+        <div class="per" id="per">per delivery</div>
+        <dl>
+          <dt>Coffee</dt><dd id="sumBean">–</dd>
+          <dt>Price per cup</dt><dd id="perCup">–</dd>
+          <dt>Bag lasts about</dt><dd id="lasts">–</dd>
+          <dt>Monthly total</dt><dd id="monthly">–</dd>
+        </dl>
+        <div class="warn" id="warn"></div>
+        <button class="btn btn-primary" id="subscribe">Start subscription</button>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="block" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <h2 id="faq-title">Questions</h2>
+    <div class="faq" style="margin-top:32px">
+      <details><summary>Can I pause or skip a delivery?</summary><p>Yes. Skip, pause or change your coffee from your account up to two days before the next roast.</p></details>
+      <details><summary>Do you grind the beans?</summary><p>We ship whole beans by default. Pick a grind at checkout if you don't have a grinder: espresso, pour-over, French press or drip.</p></details>
+      <details><summary>How fresh is it?</summary><p>Every bag is roasted the week it ships, and the roast date is printed on the label.</p></details>
+      <details><summary>Where do you deliver?</summary><p>Anywhere in the EU. Shipping is free on subscriptions.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>Slow Pour is a fictional brand created for a front-end portfolio demo.</span>
+    <span>Built with HTML, CSS and vanilla JavaScript. <a href="../" style="color:inherit;font-weight:600">Back to all demos</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  // ---------- Data ----------
+  const BEANS = [
+    {id:"ethiopia", name:"Yirgacheffe, Ethiopia", short:"Ethiopia", roast:12, price:13, notes:["Jasmine","Lemon","Peach"], brew:"pour-over or AeroPress", label:"Light"},
+    {id:"kenya",    name:"Nyeri, Kenya",          short:"Kenya",    roast:28, price:14, notes:["Blackcurrant","Grapefruit","Honey"], brew:"pour-over or drip", label:"Light-medium"},
+    {id:"colombia", name:"Huila, Colombia",       short:"Colombia", roast:48, price:12, notes:["Caramel","Red apple","Cocoa"], brew:"pour-over or drip", label:"Medium"},
+    {id:"brazil",   name:"Cerrado, Brazil",       short:"Brazil",   roast:68, price:11, notes:["Hazelnut","Milk chocolate","Brown sugar"], brew:"espresso or moka pot", label:"Medium-dark"},
+    {id:"sumatra",  name:"Aceh, Sumatra",         short:"Sumatra",  roast:88, price:12, notes:["Dark chocolate","Cedar","Molasses"], brew:"espresso or French press", label:"Dark"}
+  ];
+  const SIZE_MULT = {250:1, 500:1.85, 1000:3.4};
+  const GRAMS_PER_CUP = 15;
+
+  // ---------- Helpers ----------
+  const $ = s => document.querySelector(s);
+  const lerp = (a,b,t) => a + (b-a)*t;
+  const hex = c => c.match(/\w\w/g).map(h=>parseInt(h,16));
+  const mix = (c1,c2,t) => "#" + hex(c1).map((v,i)=>Math.round(lerp(v,hex(c2)[i],t)).toString(16).padStart(2,"0")).join("");
+  const roastColor = v => v < 50 ? mix("d9a066","8a5a35",v/50) : mix("8a5a35","2a170d",(v-50)/50);
+  const nearestBean = v => BEANS.reduce((a,b)=>Math.abs(b.roast-v)<Math.abs(a.roast-v)?b:a);
+  const eur = n => "€" + n.toFixed(2).replace(/\.00$/,"");
+  const toast = msg => { const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2600); };
+
+  // ---------- Hero roast slider ----------
+  const roast = $("#roast");
+  function paintRoast(){
+    const v = +roast.value, bean = nearestBean(v);
+    document.documentElement.style.setProperty("--roast", roastColor(v));
+    document.documentElement.style.setProperty("--roast-text", v < 22 ? "#2a170d" : "#fff");
+    $("#roastName").textContent = bean.label;
+    $("#brew").textContent = "Best as: " + bean.brew;
+    $("#cupOrigin").textContent = bean.name;
+    $("#cupText").textContent = bean.notes.join(", ");
+    $("#notes").innerHTML = bean.notes.map(n=>`<span class="note">${n}</span>`).join("");
+    roast.setAttribute("aria-valuetext", bean.label + ", " + bean.name);
+  }
+  roast.addEventListener("input", paintRoast);
+  paintRoast();
+
+  // ---------- Quiz ----------
+  const QUESTIONS = [
+    {q:"How do you usually make coffee?", a:[
+      {t:"Pour-over or AeroPress", d:"Slow and hands-on", score:-2},
+      {t:"Drip machine", d:"Set it and forget it", score:0},
+      {t:"Espresso or moka pot", d:"Short and strong", score:2},
+      {t:"French press", d:"Full-bodied, no fuss", score:1}]},
+    {q:"Do you add milk?", a:[
+      {t:"Always black", d:"I want to taste the bean", score:-1},
+      {t:"A splash sometimes", d:"Depends on the day", score:0},
+      {t:"Lattes and flat whites", d:"Milk all the way", score:2}]},
+    {q:"Which flavours sound best?", a:[
+      {t:"Berries and citrus", d:"Bright and juicy", score:-2},
+      {t:"Caramel and apple", d:"Sweet and balanced", score:0},
+      {t:"Chocolate and nuts", d:"Rich and cosy", score:2}]}
+  ];
+  let step = 0, total = 0, match = null;
+  const steps = [...document.querySelectorAll("#steps li")];
+
+  function renderQuestion(focus){
+    steps.forEach((li,i)=>{li.classList.toggle("on", i===step); li.classList.toggle("done", i<step);});
+    const item = QUESTIONS[step];
+    $("#question").innerHTML = `<h3>${item.q}</h3><div class="choices">${
+      item.a.map((c,i)=>`<button class="choice" data-i="${i}"><b>${c.t}</b><span>${c.d}</span></button>`).join("")}</div>`;
+    if (focus) $("#question").querySelector(".choice").focus({preventScroll:true});
+  }
+  $("#question").addEventListener("click", e => {
+    const btn = e.target.closest(".choice"); if(!btn) return;
+    total += QUESTIONS[step].a[+btn.dataset.i].score;
+    step++;
+    step < QUESTIONS.length ? renderQuestion(true) : showResult();
+  });
+  function showResult(){
+    steps.forEach(li=>{li.classList.remove("on");li.classList.add("done");});
+    // total ranges -5..6 → map to roast 0..100
+    const v = Math.max(0, Math.min(100, ((total + 5) / 11) * 100));
+    match = nearestBean(v);
+    $("#question").innerHTML = "";
+    $("#resSwatch").style.background = roastColor(match.roast);
+    $("#resName").textContent = match.name;
+    $("#resWhy").textContent = `${match.label} roast with notes of ${match.notes.join(", ").toLowerCase()}. Great as ${match.brew}.`;
+    $("#result").classList.add("show");
+  }
+  $("#restart").addEventListener("click", () => { step=0; total=0; $("#result").classList.remove("show"); renderQuestion(true); });
+  $("#useResult").addEventListener("click", () => {
+    document.getElementById("bean-"+match.id).checked = true;
+    roast.value = match.roast; paintRoast(); updateBuilder();
+    document.getElementById("build").scrollIntoView();
+    toast(match.short + " added to your subscription");
+  });
+  renderQuestion();
+
+  // ---------- Subscription builder ----------
+  $("#beanSeg").innerHTML = BEANS.map((b,i)=>
+    `<input type="radio" name="bean" id="bean-${b.id}" value="${b.id}" ${i===2?"checked":""}><label for="bean-${b.id}">${b.short}</label>`).join("");
+  const form = $("#builder");
+  function updateBuilder(){
+    const bean = BEANS.find(b=>b.id===form.bean.value);
+    const size = +form.size.value, freq = +form.freq.value, cups = +$("#cups").value;
+    $("#cupsOut").textContent = cups;
+    const price = bean.price * SIZE_MULT[size];
+    const cupsPerBag = size / GRAMS_PER_CUP;
+    const daysLast = cupsPerBag / cups;
+    const perMonth = price * (4.33 / freq);
+    $("#price").textContent = eur(price);
+    $("#per").textContent = freq === 1 ? "per delivery, every week" : `per delivery, every ${freq} weeks`;
+    $("#sumBean").textContent = bean.short;
+    $("#perCup").textContent = eur(price / cupsPerBag);
+    $("#lasts").textContent = Math.round(daysLast) + " days";
+    $("#monthly").textContent = eur(perMonth);
+    const gap = freq * 7 - daysLast;
+    const w = $("#warn");
+    if (gap > 2) { w.textContent = `You'll run out about ${Math.round(gap)} days before the next bag. Try a bigger bag or more frequent deliveries.`; w.classList.add("show"); }
+    else if (gap < -14) { w.textContent = `Bags will pile up: each one lasts ${Math.round(daysLast)} days. Try a smaller bag or less frequent deliveries for fresher coffee.`; w.classList.add("show"); }
+    else w.classList.remove("show");
+  }
+  form.addEventListener("input", updateBuilder);
+  form.addEventListener("change", updateBuilder);
+  updateBuilder();
+  $("#subscribe").addEventListener("click", () => toast("Demo only: no order was placed"));
+})();
+</script>
+</body>
+</html>
